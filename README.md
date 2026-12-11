@@ -31,6 +31,10 @@ pip install -r backend/requirements.txt
 
 4. Lancer le serveur avec `start.bat`.
 
+5. Un compte est deja crée
+Non d'utilisateur : Admin
+Mot de passe : AdminServeur
+
 Le projet est actuellement en développement. Certaines fonctionnalités peuvent encore évoluer.
 
 ## Licence
