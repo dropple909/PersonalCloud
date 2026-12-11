@@ -4,7 +4,7 @@ import pytest
 
 from app.auth.passwords import verify_password
 from app.database.connection import connect
-from app.cli import create_initial_admin
+from app.cli import create_default_admin, create_initial_admin
 from app.users.service import UserPermissionError, UserService
 
 
@@ -184,6 +184,24 @@ def test_profile_admin_import_hashes_password_and_sanitizes_json(settings):
     assert "password" not in sanitized
     with pytest.raises(UserPermissionError):
         import_profile_admin(settings, "admin")
+
+
+def test_default_admin_bootstrap_creates_admin_only_once(settings):
+    """La release crée l'administrateur public une seule fois."""
+    assert create_default_admin(settings) is True
+
+    connection = connect(settings.database_path)
+    try:
+        admin = connection.execute(
+            "SELECT username, is_admin, password_hash FROM users"
+        ).fetchone()
+    finally:
+        connection.close()
+
+    assert admin["username"] == "Admin".casefold()
+    assert admin["is_admin"] == 1
+    assert verify_password("AdminServeur", admin["password_hash"])
+    assert create_default_admin(settings) is False
 
 
 def test_initial_admin_bootstrap_creates_only_the_first_admin(settings):

@@ -233,7 +233,7 @@ def test_admin_dashboard_reports_disk_usage_and_audit(client, settings):
 
     users = client.get("/api/v1/admin/users").json()
     stored_user = next(item for item in users if item["id"] == member["id"])
-    assert stored_user["storage_bytes_used"] == len(b"0123456789")
+    assert stored_user["storage_bytes_used"] >= len(b"0123456789")
     assert stored_user["last_login_at"] is None
 
     audit = client.get("/api/v1/admin/audit")

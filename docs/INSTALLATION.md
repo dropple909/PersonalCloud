@@ -22,8 +22,15 @@ Pour exécuter les tests de développement :
 .venv\Scripts\python.exe -m pytest tests\backend -v
 ```
 
-Le script `install.bat` prépare le venv et installe les dépendances runtime.
-Créer ensuite le premier administrateur :
+Le script `install.bat` prépare le venv, installe les dépendances runtime puis
+crée automatiquement le premier administrateur avec l'identifiant public `Admin`
+et le mot de passe public `AdminServeur`. Changez immédiatement ce mot de passe
+après la première connexion depuis l'administration. La création automatique
+est exécutée une seule fois; les installations ultérieures conservent les comptes
+existants.
+
+Pour créer manuellement un administrateur choisi sur une installation sans
+compte initial :
 
 ```powershell
 Push-Location backend

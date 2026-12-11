@@ -10,6 +10,7 @@ from tkinter import messagebox, ttk
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+BACKEND_DIR = PROJECT_ROOT / "backend"
 ENV_PYTHON = PROJECT_ROOT / ".venv" / "Scripts" / "python.exe"
 LOG_PATH = PROJECT_ROOT / "logs" / "installer" / "install.log"
 RUNTIME_DIRECTORIES = (
@@ -80,6 +81,17 @@ class InstallerWindow:
 				output.extend((result.stdout, result.stderr))
 				if result.returncode:
 					raise RuntimeError("La préparation de l’environnement a échoué.")
+
+			admin_result = subprocess.run(
+				[str(ENV_PYTHON), "-m", "app.cli", "create-default-admin"],
+				cwd=BACKEND_DIR,
+				capture_output=True,
+				text=True,
+				check=False,
+			)
+			output.extend((admin_result.stdout, admin_result.stderr))
+			if admin_result.returncode:
+				raise RuntimeError("La création du compte administrateur initial a échoué.")
 			LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 			LOG_PATH.write_text("\n".join(output), encoding="utf-8")
 			self.messages.put(("success", "Installation terminée. Vous pouvez démarrer le serveur."))

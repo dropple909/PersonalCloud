@@ -100,8 +100,16 @@ def test_profile_metadata_is_hidden_from_storage(database, settings):
     storage, location, _ = create_storage_context(database, settings)
     (location.path / "profile.json").write_text('{"username":"admin"}', encoding="utf-8")
 
-    assert storage.list_directory(database, location) == []
-    for protected_name in ("profile.json", "account.json"):
+    assert {item["name"] for item in storage.list_directory(database, location)} == {
+        "Documents", "Images", "Vidéos"
+    }
+    (location.path / ".gitkeep").write_text("", encoding="utf-8")
+    (location.path / ".secret").write_text("secret", encoding="utf-8")
+
+    assert {item["name"] for item in storage.list_directory(database, location)} == {
+        "Documents", "Images", "Vidéos"
+    }
+    for protected_name in ("profile.json", "account.json", ".gitkeep", ".secret"):
         with pytest.raises(InvalidStoragePath):
             storage.get_info(database, location, protected_name)
         with pytest.raises(InvalidStoragePath):
@@ -111,7 +119,6 @@ def test_profile_metadata_is_hidden_from_storage(database, settings):
 def test_create_rename_move_and_recursive_delete_directory(database, settings):
     """Les opérations de dossier mettent à jour le disque et les chemins indexés."""
     storage, location, _ = create_storage_context(database, settings)
-    storage.create_directory(database, location, "", "Documents")
     storage.create_directory(database, location, "", "Archive")
     storage.upload_file(database, location, "Documents", "notes.txt", BytesIO(b"notes"))
 

@@ -58,5 +58,7 @@ Les sources, migrations, exemples de configuration et documentation peuvent
 être versionnés. Les fichiers de comptes (`account.json`, `profile.json`), les
 bases SQLite, les clés, les logs, les sauvegardes et tout contenu utilisateur
 ne le sont pas. Les dossiers runtime sont créés par l’installation ou le
-serveur. Le serveur est lié à `127.0.0.1` par défaut; toute exposition réseau
-nécessitera une configuration et un contrôle de sécurité dédiés.
+serveur. Le serveur peut être lié à `0.0.0.0:8000` pour un réseau LAN de
+confiance. Une exposition Internet nécessite une configuration et un contrôle
+de sécurité dédiés. Chaque compte possède Documents, Images, Vidéos et son
+fichier `profile.json` local.

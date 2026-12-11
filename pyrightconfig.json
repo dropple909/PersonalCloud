@@ -8,6 +8,8 @@
     ".",
     "backend"
   ],
+  "venvPath": ".",
+  "venv": ".venv",
   "pythonVersion": "3.11",
   "pythonPlatform": "Windows",
   "executionEnvironments": [

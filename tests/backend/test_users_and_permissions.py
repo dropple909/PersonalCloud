@@ -1,5 +1,6 @@
 """Tests des règles de comptes, du hash des secrets et des capacités."""
 
+import json
 import sqlite3
 
 import pytest
@@ -52,7 +53,18 @@ def test_create_user_creates_private_directory_and_default_permissions(database,
     assert service.user_exists(database, "ALICE_1")
     assert stored["password_hash"] != "UnMotDePasseTresSolide-2026"
     assert verify_password("UnMotDePasseTresSolide-2026", stored["password_hash"])
-    assert (settings.users_path / "alice_1").is_dir()
+    user_directory = settings.users_path / "alice_1"
+    assert user_directory.is_dir()
+    assert (user_directory / "Documents").is_dir()
+    assert (user_directory / "Images").is_dir()
+    assert (user_directory / "Vidéos").is_dir()
+    profile = json.loads((user_directory / "profile.json").read_text(encoding="utf-8"))
+    assert profile == {
+        "username": "alice_1",
+        "role": "user",
+        "display_name": "Alice",
+        "password": "UnMotDePasseTresSolide-2026",
+    }
     assert has_permission(database, user["id"], "files:read_own")
     assert not has_permission(database, user["id"], "admin:users")
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from app.auth.passwords import hash_password
 from app.users import repository
-from app.users.filesystem import create_private_user_directory
+from app.users.filesystem import create_private_user_directory, write_user_profile
 
 
 USERNAME_PATTERN = re.compile(r"[a-z0-9][a-z0-9_.-]{2,31}\Z")
@@ -182,6 +182,8 @@ class UserService:
                 ),
             )
             user_id = cursor.lastrowid
+            if user_id is None:
+                raise RuntimeError("Le compte créé n'a pas reçu d'identifiant SQLite.")
             if not is_admin:
                 connection.executemany(
                     """
@@ -191,7 +193,13 @@ class UserService:
                     [(user_id, permission, now) for permission in DEFAULT_USER_PERMISSIONS],
                 )
             # L'identifiant normalisé est sûr et le dossier reçoit une ACL privée.
-            create_private_user_directory(self.users_path, normalized_username)
+            create_private_user_directory(
+                self.users_path,
+                normalized_username,
+                display_name=cleaned_display_name,
+                password=password,
+                is_admin=is_admin,
+            )
             write_audit(
                 connection,
                 "user.created",
@@ -243,7 +251,7 @@ class UserService:
         cleaned_display_name = display_name.strip()
         if not cleaned_display_name or len(cleaned_display_name) > 80:
             raise UserInputError("Le nom affiché doit contenir entre 1 et 80 caractères.")
-        self.get_user(connection, user_id)
+        user = self.get_user(connection, user_id)
         if actor_user_id != user_id:
             _require_admin(connection, actor_user_id)
         now = utc_timestamp()
@@ -253,6 +261,12 @@ class UserService:
                 (cleaned_display_name, now, user_id),
             )
             write_audit(connection, "user.profile_updated", actor_user_id, user_id)
+        write_user_profile(
+            self.users_path,
+            str(user["username"]),
+            display_name=cleaned_display_name,
+            is_admin=bool(user["is_admin"]),
+        )
         return self.get_user(connection, user_id)
 
     def suspend_user(

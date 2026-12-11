@@ -14,6 +14,10 @@ from app.database.connection import connect
 from app.users.service import UserInputError, UserService, UserPermissionError
 
 
+DEFAULT_ADMIN_USERNAME = "Admin"
+DEFAULT_ADMIN_PASSWORD = "AdminServeur"
+
+
 def create_initial_admin(settings: Settings, username: str, password: str) -> None:
     """Crée le premier administrateur seulement si aucun compte n'existe."""
     initialize_database(settings)
@@ -35,6 +39,15 @@ def create_initial_admin(settings: Settings, username: str, password: str) -> No
         )
     finally:
         connection.close()
+
+
+def create_default_admin(settings: Settings) -> bool:
+    """Crée les identifiants publics de la première release sans saisie utilisateur."""
+    try:
+        create_initial_admin(settings, DEFAULT_ADMIN_USERNAME, DEFAULT_ADMIN_PASSWORD)
+        return True
+    except UserPermissionError:
+        return False
 
 
 def import_profile_admin(settings: Settings, username: str | None = None) -> str:
@@ -101,13 +114,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Configuration locale de Personal Cloud")
     parser.add_argument(
         "command",
-        choices=("create-admin", "import-profile"),
+        choices=("create-admin", "create-default-admin", "import-profile"),
         help="Créer le premier compte administrateur",
     )
     parser.add_argument("--username", help="Nom du dossier administrateur pour l'import")
     arguments = parser.parse_args()
 
     settings = Settings.from_environment()
+    if arguments.command == "create-default-admin":
+        if create_default_admin(settings):
+            print("Le compte administrateur initial 'Admin' a été créé.")
+        else:
+            print("La configuration initiale est déjà terminée; aucun compte n'a été créé.")
+        return 0
+
     if arguments.command == "import-profile":
         try:
             imported_username = import_profile_admin(settings, arguments.username)

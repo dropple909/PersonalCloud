@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import mimetypes
 import os
+import stat
 from pathlib import Path
 import shutil
 import sqlite3
@@ -17,7 +18,8 @@ from typing import BinaryIO
 
 MAX_NAME_LENGTH = 255
 CHUNK_SIZE = 64 * 1024
-SYSTEM_ACCOUNT_FILENAMES = {"profile.json", "account.json"}
+SYSTEM_ACCOUNT_FILENAMES = {"profile.json", "account.json", ".gitkeep"}
+HIDDEN_PREFIXES = (".",)
 
 
 RESERVED_WINDOWS_NAMES = {
@@ -89,8 +91,11 @@ class LocalStorage:
             or any(unicodedata.category(character) == "Cc" for character in normalized)
         ):
             raise InvalidStoragePath("Ce nom de fichier ou de dossier n'est pas autorisé.")
-        if normalized.casefold() in SYSTEM_ACCOUNT_FILENAMES:
-            raise InvalidStoragePath("Ce nom est réservé aux métadonnées du compte.")
+        if (
+            normalized.startswith(HIDDEN_PREFIXES)
+            or normalized.casefold() in SYSTEM_ACCOUNT_FILENAMES
+        ):
+            raise InvalidStoragePath("Ce nom est réservé aux fichiers internes du compte.")
         if len(normalized.encode("utf-16-le")) // 2 > MAX_NAME_LENGTH:
             raise InvalidStoragePath("Le nom dépasse la longueur maximale autorisée.")
         device_name = normalized.split(".", 1)[0].upper()
@@ -113,6 +118,19 @@ class LocalStorage:
             raise InvalidStoragePath("Le chemin contient un segment interdit.")
         return "/".join(cls.validate_name(part) for part in parts)
 
+    @staticmethod
+    def _is_hidden_physical_entry(path: Path) -> bool:
+        """Détecte les noms internes et l'attribut Windows Caché sans suivre de lien."""
+        if path.name.startswith(HIDDEN_PREFIXES) or path.name.casefold() in SYSTEM_ACCOUNT_FILENAMES:
+            return True
+        if os.name != "nt":
+            return False
+        try:
+            attributes = path.stat(follow_symlinks=False).st_file_attributes
+            return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_HIDDEN", 0x2))
+        except OSError:
+            return False
+
     @classmethod
     def resolve_path(
         cls,
@@ -134,6 +152,8 @@ class LocalStorage:
             # Ne jamais suivre un lien, même s'il pointe à l'intérieur de la racine.
             if candidate.is_symlink():
                 raise InvalidStoragePath("Les liens symboliques ne sont pas accessibles.")
+            if cls._is_hidden_physical_entry(candidate):
+                raise InvalidStoragePath("Ce fichier ou dossier interne n'est pas accessible.")
             resolved_candidate = candidate.resolve(strict=False)
             if resolved_candidate != root_path and root_path not in resolved_candidate.parents:
                 raise InvalidStoragePath("Le chemin sort de l'espace de stockage autorisé.")
@@ -228,9 +248,10 @@ class LocalStorage:
                 with os.scandir(directory) as entries:
                     for entry in entries:
                         if (
-                            entry.name.startswith(".pc-upload-")
-                            or entry.is_symlink()
+                            entry.name.startswith(HIDDEN_PREFIXES)
                             or entry.name.casefold() in SYSTEM_ACCOUNT_FILENAMES
+                            or entry.is_symlink()
+                            or self._is_hidden_physical_entry(Path(entry.path))
                         ):
                             continue
                         if not (entry.is_dir(follow_symlinks=False) or entry.is_file(follow_symlinks=False)):
@@ -446,7 +467,11 @@ class LocalStorage:
                 if moved_as_link:
                     # Créer le nom cible exclusivement avant de retirer la source.
                     os.link(source, destination)
-                    source.unlink()
+                    try:
+                        source.unlink()
+                    except OSError:
+                        destination.unlink(missing_ok=True)
+                        raise
                 else:
                     source.rename(destination)
 
@@ -469,6 +494,13 @@ class LocalStorage:
                                 "UPDATE storage_entries SET relative_path = ?, name = ? "
                                 "WHERE storage_root = ? AND relative_path = ?",
                                 (new_path, Path(new_path).name, location.storage_root, old_path),
+                            )
+                            new_physical_path = self.resolve_path(location.path, new_path)
+                            self._metadata(
+                                connection,
+                                location,
+                                new_path,
+                                new_physical_path,
                             )
                     return self.get_info(connection, location, new_relative_path)
                 except Exception:

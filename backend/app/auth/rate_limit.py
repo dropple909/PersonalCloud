@@ -29,10 +29,11 @@ def _key_hashes(remote_host: str | None, username: str) -> tuple[str, str]:
     """Construit un seau par IP et un seau par paire IP/nom sans garder leur valeur."""
     host = remote_host or "unknown-client"
     normalized_username = username.strip().casefold()
-    return tuple(
-        hashlib.sha256(value.encode("utf-8")).hexdigest()
-        for value in (f"ip:{host}", f"pair:{host}:{normalized_username}")
-    )
+    ip_hash = hashlib.sha256(f"ip:{host}".encode("utf-8")).hexdigest()
+    pair_hash = hashlib.sha256(
+        f"pair:{host}:{normalized_username}".encode("utf-8")
+    ).hexdigest()
+    return ip_hash, pair_hash
 
 
 def ensure_login_allowed(

@@ -52,7 +52,9 @@
 	utilise des transactions/WAL; ajouter un arrêt gracieux avant d'introduire
 	des écritures longues ou du stockage fichier.
 - Ne jamais journaliser un mot de passe, un jeton, une clé ou le contenu d'un
-	fichier.
+	fichier. Dans ce projet local, `users/<identifiant>/profile.json` conserve
+	le mot de passe en clair pour les installations approuvées sur réseau privé;
+	ce fichier ne doit jamais être partagé, exposé sur Internet ou ajouté à Git.
 
 Toute vulnérabilité doit être signalée de façon privée au mainteneur avant
 publication d’un détail exploitable.

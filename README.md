@@ -29,12 +29,31 @@ Pop-Location
 
 Pour les tests de développement, installer aussi `backend\requirements-dev.txt`
 puis lancer `.venv\Scripts\python.exe -m pytest tests\backend`.
-La configuration initiale demande un identifiant et deux saisies masquées du
-mot de passe choisi. Aucun compte ou mot de passe par défaut n’existe.
 
-L’API et l’interface locale sont servies sur `http://127.0.0.1:8000`; le contrôle
-de santé est `/api/v1/health`, l’authentification `/api/v1/auth/`, les fichiers
-`/api/v1/files` et la documentation OpenAPI `/docs`.
+Chaque installation issue d’une release contient automatiquement le premier
+compte administrateur `Admin` avec le mot de passe `AdminServeur`. Ce mot de passe
+est public et doit être changé immédiatement depuis le panneau d’administration
+dès la première connexion. Le bootstrap ne recrée pas ni ne remplace un compte
+lorsqu’une configuration existe déjà.
+
+Chaque compte possède `users/<identifiant>/Documents`, `Images`, `Vidéos` et
+`profile.json`. Le profil contient `username`, `role`, `display_name` et
+`password`. Le mot de passe y est volontairement conservé en clair pour ce mode
+local; il doit être considéré comme fortement sensible. N’exposez pas le dossier
+`users/` sur un partage réseau ou Internet et changez les mots de passe après
+chaque modification du fichier.
+
+L’interface est servie sur l’adresse locale ou LAN configurée; la configuration
+par défaut écoute sur toutes les interfaces locales via `0.0.0.0:8000`. Sur ce
+PC serveur, utilisez `http://127.0.0.1:8000`. Depuis un autre PC du même réseau,
+utilisez `http://ADRESSE_LAN_DU_SERVEUR:8000`, par exemple
+`http://10.126.133.219:8000`; l’adresse IPv4 peut être retrouvée avec
+`ipconfig`. Ne pas publier ce port sur Internet.
+
+Le contrôle de santé est `/api/v1/health`, l’authentification `/api/v1/auth/`,
+les fichiers `/api/v1/files` et la documentation OpenAPI `/docs`. Les téléversements
+restent écrits uniquement dans `users/<compte>/` ou `shared/public/` sur le PC serveur;
+le navigateur de l’autre PC ne crée pas de copie locale serveur.
 
 ## Organisation
 

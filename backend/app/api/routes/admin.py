@@ -1,6 +1,6 @@
 """Routes du panneau d'administration, protégées sur chaque requête."""
 
-from typing import Annotated
+from typing import Annotated, NoReturn
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -82,7 +82,7 @@ def get_admin_service(settings: Settings = Depends(get_settings)) -> AdminServic
 AdminServiceDependency = Annotated[AdminService, Depends(get_admin_service)]
 
 
-def _translate_admin_error(error: Exception) -> None:
+def _translate_admin_error(error: Exception) -> NoReturn:
     """Convertit les erreurs du service en réponses HTTP contrôlées."""
     if isinstance(error, UserAlreadyExistsError):
         raise HTTPException(status_code=409, detail=str(error)) from error
@@ -309,8 +309,11 @@ def update_server_settings(
         )
     except (AdminInputError, UserPermissionError) as error:
         _translate_admin_error(error)
+    upload_limit = values["max_upload_size_bytes"]
+    if not isinstance(upload_limit, int):
+        raise RuntimeError("La limite d'upload persistée n'est pas un entier.")
     storage: LocalStorage = request.app.state.storage
-    storage.max_upload_size_bytes = values["max_upload_size_bytes"]
+    storage.max_upload_size_bytes = upload_limit
     # Le middleware de limite du corps lit désormais cette même valeur dynamique.
     return values
 

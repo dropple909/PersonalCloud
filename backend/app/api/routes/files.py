@@ -1,6 +1,6 @@
 """Routes de fichiers; les chemins physiques ne sont jamais renvoyés au client."""
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, NoReturn
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -143,7 +143,7 @@ def _audit_file_operation(
         )
 
 
-def _raise_storage_error(error: StorageError) -> None:
+def _raise_storage_error(error: StorageError) -> NoReturn:
     """Convertit les erreurs métier en statuts HTTP sans révéler de chemin local."""
     if isinstance(error, InvalidStoragePath):
         raise HTTPException(status_code=400, detail=str(error)) from error
@@ -176,7 +176,11 @@ def list_files(
         items = storage.list_directory(connection, location, normalized_path)
     except StorageError as error:
         _raise_storage_error(error)
-    return DirectoryResponse(scope=scope, path=normalized_path, items=items)
+    return DirectoryResponse(
+        scope=scope,
+        path=normalized_path,
+        items=[StorageItemResponse.model_validate(item) for item in items],
+    )
 
 
 @router.get("/info", response_model=StorageItemResponse)

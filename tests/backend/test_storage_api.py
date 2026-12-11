@@ -49,7 +49,9 @@ def test_user_upload_list_info_download_create_move_and_delete(client, settings)
 
     listing = client.get("/api/v1/files")
     assert listing.status_code == 200
-    assert [item["name"] for item in listing.json()["items"]] == ["notes.txt"]
+    assert {item["name"] for item in listing.json()["items"]} == {
+        "Documents", "Images", "Vidéos", "notes.txt"
+    }
 
     info = client.get("/api/v1/files/info", params={"path": "notes.txt"})
     assert info.status_code == 200
@@ -63,33 +65,33 @@ def test_user_upload_list_info_download_create_move_and_delete(client, settings)
 
     folder = client.post(
         "/api/v1/files/folders",
-        json={"parent_path": "", "name": "Documents"},
+        json={"parent_path": "", "name": "Archive"},
     )
     assert folder.status_code == 201
     moved = client.patch(
         "/api/v1/files/items",
         json={
             "source_path": "notes.txt",
-            "destination_directory": "Documents",
+            "destination_directory": "Archive",
             "new_name": "journal.txt",
         },
     )
     assert moved.status_code == 200
-    assert moved.json()["path"] == "Documents/journal.txt"
+    assert moved.json()["path"] == "Archive/journal.txt"
 
     non_empty_delete = client.request(
         "DELETE",
         "/api/v1/files/items",
-        json={"path": "Documents"},
+        json={"path": "Archive"},
     )
     assert non_empty_delete.status_code == 409
     deleted = client.request(
         "DELETE",
         "/api/v1/files/items",
-        json={"path": "Documents", "recursive": True},
+        json={"path": "Archive", "recursive": True},
     )
     assert deleted.status_code == 204
-    assert not (settings.users_path / "nathan" / "Documents").exists()
+    assert not (settings.users_path / "nathan" / "Archive").exists()
 
 
 def test_user_cannot_access_another_users_files_but_admin_can(client, settings):
@@ -107,7 +109,9 @@ def test_user_cannot_access_another_users_files_but_admin_can(client, settings):
     login(client, "admin")
     allowed = client.get("/api/v1/files", params={"owner": "alex"})
     assert allowed.status_code == 200
-    assert [item["name"] for item in allowed.json()["items"]] == ["private.txt"]
+    assert {item["name"] for item in allowed.json()["items"]} == {
+        "Documents", "Images", "Vidéos", "private.txt"
+    }
     download = client.get(
         "/api/v1/files/download",
         params={"owner": "alex", "path": "private.txt"},

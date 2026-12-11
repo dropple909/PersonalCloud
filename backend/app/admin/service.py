@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 from typing import Final
 
+from app.users.filesystem import write_user_profile
 from app.users.service import (
     UserPermissionError,
     UserService,
@@ -232,7 +233,15 @@ class AdminService:
                 connection.execute("DELETE FROM permissions WHERE user_id = ?", (target_user_id,))
             event = "admin.user_updated"
             write_audit(connection, event, actor_user_id, target_user_id)
-        return dict(self.users.get_user(connection, target_user_id))
+        updated_user = dict(self.users.get_user(connection, target_user_id))
+        write_user_profile(
+            self.users_path,
+            str(updated_user["username"]),
+            display_name=str(updated_user["display_name"]),
+            password=password,
+            is_admin=bool(updated_user["is_admin"]),
+        )
+        return updated_user
 
     def set_user_active(
         self,
