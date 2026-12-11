@@ -293,11 +293,11 @@
             <p class="eyebrow">VOTRE ESPACE PRIVÉ</p>
             <h1 id="login-title">Ravi de vous revoir.</h1>
             <p class="auth-copy">Connectez-vous pour accéder à vos fichiers personnels.</p>
-            <form data-login-form>
+            <form data-login-form autocomplete="off">
                 <label class="form-label" for="login-username">Identifiant</label>
                 <input id="login-username" name="username" minlength="3" maxlength="32" autocomplete="username" required>
                 <label class="form-label" for="login-password">Mot de passe</label>
-                <input id="login-password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+                <input id="login-password" name="password" type="password" maxlength="128" autocomplete="off" required>
                 <p class="dialog-error" data-login-error role="alert"></p>
                 <button class="upload-button auth-submit" type="submit">Se connecter</button>
             </form>

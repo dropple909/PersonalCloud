@@ -122,6 +122,8 @@ function showLogin(message = "") {
     elements.loginForm.hidden = false;
     elements.registrationForm.hidden = true;
     elements.registrationLink.hidden = signupMode === "disabled";
+    elements.loginForm.reset();
+    elements.loginForm.querySelector("[name=password]").value = "";
     elements.loginError.textContent = message;
     elements.loginForm.querySelector("[name=username]").focus();
 }
@@ -734,6 +736,7 @@ elements.loginForm.addEventListener("submit", async (event) => {
         elements.loginForm.reset();
         showWorkspace(user);
     } catch (error) {
+        elements.loginForm.querySelector("[name=password]").value = "";
         elements.loginError.textContent = error.message;
     }
 });
