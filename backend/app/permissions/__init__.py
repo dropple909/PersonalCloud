@@ -1,0 +1,1 @@
+"""Contrôles de capacités appliqués côté serveur."""

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "roles": [
+    {
+      "name": "admin",
+      "permissions": ["*"]
+    },
+    {
+      "name": "user",
+      "permissions": [
+        "files:list_own",
+        "files:read_own",
+        "files:create_own",
+        "files:update_own",
+        "files:delete_own"
+      ]
+    }
+  ]
+}

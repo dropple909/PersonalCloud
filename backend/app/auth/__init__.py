@@ -1,0 +1,1 @@
+"""Authentification et gestion des sessions."""

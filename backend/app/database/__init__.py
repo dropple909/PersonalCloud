@@ -1,0 +1,1 @@
+"""Accès SQLite et gestion des migrations du backend."""

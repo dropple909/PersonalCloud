@@ -1,0 +1,1 @@
+"""Configuration et composants fondamentaux du backend."""

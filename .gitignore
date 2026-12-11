@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+frontend/dist/
+
+# Runtime and personal data
+users/*
+!users/.gitkeep
+shared/*
+!shared/public/
+shared/public/*
+!shared/public/.gitkeep
+backups/
+logs/
+*.log
+*.pid
+
+# Databases and local configuration
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db-*
+**/account.json
+**/profile.json
+config/*.local.json
+config/secrets.json
+config/secret*.json
+config/credential*.json
+config/token*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Release artifacts
+dist/
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Users data
+users/*/Documents/
+users/*/Images/
+users/*/Videos/

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5f2">
+    <title>Mon espace - Personal Cloud</title>
+    <link rel="stylesheet" href="css/app.css">
+    <script defer src="js/app.js"></script>
+</head>
+<body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="icon-cloud" viewBox="0 0 24 24">
+            <path d="M7.5 18.5h9a4 4 0 0 0 .4-8 6 6 0 0 0-11.7 1.7 3.2 3.2 0 0 0 2.3 6.3Z" />
+        </symbol>
+        <symbol id="icon-files" viewBox="0 0 24 24">
+            <path d="M3.5 6.5h6l2 2h9v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" />
+            <path d="M3.5 9h17" />
+        </symbol>
+        <symbol id="icon-admin" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3.5 19v-1.5a5.5 5.5 0 0 1 11 0V19Zm12-8.5a3 3 0 1 0 0-5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V19h-3" />
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7v5l3.5 2" />
+        </symbol>
+        <symbol id="icon-share" viewBox="0 0 24 24">
+            <circle cx="18" cy="5" r="2.5" />
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="19" r="2.5" />
+            <path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5" />
+        </symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24">
+            <path d="M4.5 7h15M9 7V4.5h6V7m3.5 0-.8 13h-11L5.9 7m4.1 3.5v5m4-5v5" />
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+            <circle cx="10.8" cy="10.8" r="6.5" />
+            <path d="m16 16 4 4" />
+        </symbol>
+        <symbol id="icon-upload" viewBox="0 0 24 24">
+            <path d="M12 16V4m-4 4 4-4 4 4M5 15v4h14v-4" />
+        </symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+        </symbol>
+        <symbol id="icon-folder-open" viewBox="0 0 24 24">
+            <path d="M3.5 7a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v1" />
+            <path d="M4.5 10h16l-2 8.5h-15Z" />
+        </symbol>
+    </svg>
+
+    <div class="app-shell">
+        <button class="sidebar-scrim" type="button" data-close-sidebar aria-label="Fermer le menu"></button>
+
+        <aside class="sidebar" id="primary-sidebar" aria-label="Navigation principale">
+            <a class="brand" href="index.html" aria-label="Personal Cloud, accueil">
+                <span class="brand-mark"><svg><use href="#icon-cloud"></use></svg></span>
+                <span class="brand-name">personal<span>cloud</span></span>
+            </a>
+
+            <div class="sidebar-caption">ESPACE PERSONNEL</div>
+            <nav class="primary-nav" aria-label="Espace fichiers">
+                <button class="nav-item is-active" type="button" data-view="files" aria-current="page">
+                    <svg><use href="#icon-files"></use></svg><span>Mes fichiers</span>
+                </button>
+                <button class="nav-item" type="button" data-view="shared">
+                    <svg><use href="#icon-share"></use></svg><span>Partagés</span>
+                </button>
+                <button class="nav-item admin-nav-item" type="button" data-view="admin" hidden>
+                    <svg><use href="#icon-admin"></use></svg><span>Administration</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="connection-note">
+                    <span class="connection-dot"></span>
+                    <div><strong data-connection-label>Connexion au serveur</strong><span data-connection-state>Vérification…</span></div>
+                </div>
+                <div class="sidebar-footer">
+                    <span class="user-avatar" aria-hidden="true" data-user-initials>PC</span>
+                    <span class="account-label"><strong data-user-name>Personal Cloud</strong><span data-user-role>Espace privé</span></span>
+                    <button class="logout-button" type="button" data-logout title="Déconnexion">Quitter</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <button class="icon-button menu-button" type="button" data-open-sidebar aria-expanded="false" aria-controls="primary-sidebar" aria-label="Ouvrir le menu">
+                    <svg><use href="#icon-menu"></use></svg>
+                </button>
+                <nav class="breadcrumb" aria-label="Fil d’Ariane" data-breadcrumb></nav>
+                <div class="topbar-meta"><span class="topbar-indicator"></span><span>Stockage local</span></div>
+            </header>
+
+            <section class="workspace" aria-labelledby="page-title">
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">VOTRE ESPACE PERSONNEL</p>
+                        <h1 id="page-title" data-page-title>Mes fichiers</h1>
+                        <p class="page-description" data-page-description>Retrouvez ici les fichiers de votre espace privé.</p>
+                    </div>
+                    <span class="api-badge" data-api-badge><span></span>Connecté</span>
+                </div>
+
+                <section class="file-browser" aria-label="Contenu de l’espace">
+                    <div class="browser-toolbar">
+                        <div class="folder-location"><svg><use href="#icon-folder-open"></use></svg><span data-location>Mes fichiers</span></div>
+                        <div class="toolbar-actions">
+                            <label class="search-field">
+                                <svg><use href="#icon-search"></use></svg>
+                                <input type="search" placeholder="Rechercher" aria-label="Rechercher des fichiers" data-search>
+                                <kbd aria-hidden="true">/</kbd>
+                            </label>
+                            <div class="view-switch" role="group" aria-label="Mode d'affichage">
+                                <button type="button" class="view-switch-button is-selected" data-layout="list" aria-pressed="true" title="Vue en liste">Liste</button>
+                                <button type="button" class="view-switch-button" data-layout="grid" aria-pressed="false" title="Vue en grille">Grille</button>
+                            </div>
+                            <button class="secondary-button" type="button" data-create-folder>
+                                <span>+ Dossier</span>
+                            </button>
+                            <button class="upload-button" type="button" data-upload-trigger>
+                                <svg><use href="#icon-upload"></use></svg><span>Ajouter des fichiers</span>
+                            </button>
+                            <input class="visually-hidden" type="file" data-file-picker>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="file-table">
+                            <caption class="visually-hidden">Fichiers dans votre espace personnel</caption>
+                            <thead>
+                                <tr><th scope="col">Nom</th><th scope="col">Modifié</th><th scope="col">Taille</th><th scope="col" class="type-heading">Type</th><th scope="col" class="actions-heading">Actions</th></tr>
+                            </thead>
+                            <tbody data-file-list></tbody>
+                        </table>
+                    </div>
+                    <div class="file-grid" data-file-grid hidden></div>
+                    <footer class="browser-footer"><span data-item-count>0 élément</span><span>Les fichiers restent sur votre serveur</span></footer>
+                </section>
+
+                <section class="admin-panel" data-admin-panel hidden aria-label="Panneau d'administration">
+                    <header class="admin-heading">
+                        <div><p class="eyebrow">CONTRÔLE DU SERVEUR</p><h2>Administration</h2></div>
+                        <span class="admin-version" data-admin-version>Version …</span>
+                    </header>
+                    <nav class="admin-tabs" aria-label="Sections d'administration">
+                        <button type="button" data-admin-tab="dashboard" aria-current="page">Vue générale</button>
+                        <button type="button" data-admin-tab="users">Utilisateurs <span data-pending-count></span></button>
+                        <button type="button" data-admin-tab="permissions">Permissions</button>
+                        <button type="button" data-admin-tab="storage">Stockage</button>
+                        <button type="button" data-admin-tab="settings">Paramètres</button>
+                        <button type="button" data-admin-tab="audit">Événements</button>
+                    </nav>
+
+                    <section class="admin-view" data-admin-view="dashboard" aria-labelledby="admin-dashboard-title">
+                        <div class="admin-view-heading"><div><h3 id="admin-dashboard-title">État du serveur</h3><p>Vue d’ensemble des comptes et du stockage local.</p></div><button class="secondary-button" type="button" data-admin-refresh>Actualiser</button></div>
+                        <div class="metric-grid">
+                            <article class="metric-item"><span>Utilisateurs</span><strong data-metric-users>—</strong><small>comptes enregistrés</small></article>
+                            <article class="metric-item"><span>Actifs</span><strong data-metric-active>—</strong><small>comptes utilisables</small></article>
+                            <article class="metric-item"><span>En attente</span><strong data-metric-pending>—</strong><small>demandes d'inscription</small></article>
+                            <article class="metric-item"><span>Stockage personnel</span><strong data-metric-storage>—</strong><small data-metric-items>éléments</small></article>
+                        </div>
+                        <div class="server-summary"><span class="server-summary-dot"></span><div><strong data-server-status>Vérification…</strong><span>Écoute · <span data-server-bind>127.0.0.1:8000</span></span></div><span class="server-version-label" data-server-version></span></div>
+                    </section>
+
+                    <section class="admin-view" data-admin-view="users" hidden aria-labelledby="admin-users-title">
+                        <div class="admin-view-heading"><div><h3 id="admin-users-title">Utilisateurs</h3><p>Comptes, état, dernière connexion et espace utilisé.</p></div><button class="upload-button" type="button" data-admin-create-user>Créer un compte</button></div>
+                        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Compte</th><th>État</th><th>Dernière connexion</th><th>Créé</th><th>Espace</th><th>Actions</th></tr></thead><tbody data-admin-users></tbody></table></div>
+                    </section>
+
+                    <section class="admin-view" data-admin-view="permissions" hidden aria-labelledby="admin-permissions-title">
+                        <div class="admin-view-heading"><div><h3 id="admin-permissions-title">Permissions individuelles</h3><p>Les capacités sont vérifiées côté serveur à chaque requête.</p></div></div>
+                        <form class="permission-editor" data-permission-form>
+                            <label class="form-label" for="permission-user">Compte</label><select id="permission-user" data-permission-user required></select>
+                            <div class="permission-options" data-permission-options></div>
+                            <p class="dialog-error" data-permission-error role="alert"></p>
+                            <button class="upload-button" type="submit">Enregistrer les permissions</button>
+                        </form>
+                    </section>
+
+                    <section class="admin-view" data-admin-view="storage" hidden aria-labelledby="admin-storage-title">
+                        <div class="admin-view-heading"><div><h3 id="admin-storage-title">Stockage</h3><p>Consultation des métadonnées par espace. Les octets restent sur disque.</p></div><label class="storage-owner-label">Espace<select data-storage-owner></select></label></div>
+                        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Nom</th><th>Type</th><th>Taille</th><th>Modifié</th></tr></thead><tbody data-admin-storage></tbody></table></div>
+                    </section>
+
+                    <section class="admin-view" data-admin-view="settings" hidden aria-labelledby="admin-settings-title">
+                        <div class="admin-view-heading"><div><h3 id="admin-settings-title">Paramètres du serveur</h3><p>Les changements sont audités et appliqués sans redémarrage.</p></div></div>
+                        <form class="settings-form" data-server-settings-form>
+                            <label class="form-label" for="signup-mode">Inscription</label>
+                            <select id="signup-mode" name="signup_mode"><option value="disabled">Désactivée</option><option value="free">Libre</option><option value="admin_approval">Validation administrateur</option></select>
+                            <label class="form-label" for="upload-limit">Taille maximale d'un upload (Mio)</label>
+                            <input id="upload-limit" name="max_upload_mib" type="number" min="1" max="2048" step="1" required>
+                            <div class="server-readonly" data-readonly-settings></div>
+                            <p class="dialog-error" data-settings-error role="alert"></p>
+                            <button class="upload-button" type="submit">Enregistrer</button>
+                        </form>
+                    </section>
+
+                    <section class="admin-view" data-admin-view="audit" hidden aria-labelledby="admin-audit-title">
+                        <div class="admin-view-heading"><div><h3 id="admin-audit-title">Historique des événements</h3><p>Les secrets et contenus de fichiers ne sont pas inclus.</p></div></div>
+                        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Événement</th><th>Acteur</th><th>Cible</th><th>Détails</th></tr></thead><tbody data-admin-audit></tbody></table></div>
+                    </section>
+                    <p class="admin-status" data-admin-status role="status" aria-live="polite"></p>
+                </section>
+
+                <p class="privacy-note" data-status role="status" aria-live="polite"></p>
+            </section>
+        </main>
+    </div>
+
+    <dialog class="action-dialog" data-folder-dialog aria-labelledby="folder-dialog-title">
+        <form method="dialog" class="dialog-dismiss-form"><button class="dialog-dismiss" aria-label="Fermer">×</button></form>
+        <form data-folder-form>
+            <p class="eyebrow">ESPACE DE STOCKAGE</p>
+            <h2 id="folder-dialog-title">Créer un dossier</h2>
+            <label class="form-label" for="folder-name">Nom du dossier</label>
+            <input id="folder-name" name="name" maxlength="255" required autocomplete="off">
+            <p class="dialog-error" data-folder-error role="alert"></p>
+            <div class="dialog-actions"><button class="secondary-button" type="button" data-cancel-folder>Annuler</button><button class="upload-button" type="submit">Créer</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="action-dialog" data-admin-user-dialog aria-labelledby="admin-user-dialog-title">
+        <form method="dialog" class="dialog-dismiss-form"><button class="dialog-dismiss" aria-label="Fermer">×</button></form>
+        <form data-admin-user-form>
+            <p class="eyebrow">NOUVEAU COMPTE</p><h2 id="admin-user-dialog-title">Créer un utilisateur</h2>
+            <label class="form-label" for="admin-new-username">Identifiant</label><input id="admin-new-username" name="username" minlength="3" maxlength="32" required>
+            <label class="form-label" for="admin-new-display">Nom affiché</label><input id="admin-new-display" name="display_name" maxlength="80" required>
+            <label class="form-label" for="admin-new-password">Mot de passe temporaire</label><input id="admin-new-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <label class="confirm-recursive"><input type="checkbox" name="is_admin"> Administrateur</label>
+            <p class="dialog-error" data-admin-user-error role="alert"></p>
+            <div class="dialog-actions"><button class="secondary-button" type="button" data-cancel-admin-user>Annuler</button><button class="upload-button" type="submit">Créer le compte</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="action-dialog" data-admin-edit-dialog aria-labelledby="admin-edit-title">
+        <form method="dialog" class="dialog-dismiss-form"><button class="dialog-dismiss" aria-label="Fermer">×</button></form>
+        <form data-admin-edit-form>
+            <p class="eyebrow">GESTION DE COMPTE</p><h2 id="admin-edit-title">Modifier l'utilisateur</h2>
+            <label class="form-label" for="admin-edit-display">Nom affiché</label><input id="admin-edit-display" name="display_name" maxlength="80" required>
+            <label class="form-label" for="admin-edit-password">Nouveau mot de passe (facultatif)</label><input id="admin-edit-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+            <label class="confirm-recursive"><input type="checkbox" name="is_admin" data-admin-edit-role> Administrateur</label>
+            <p class="dialog-error" data-admin-edit-error role="alert"></p>
+            <div class="dialog-actions"><button class="secondary-button" type="button" data-cancel-admin-edit>Annuler</button><button class="upload-button" type="submit">Enregistrer</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="action-dialog" data-admin-archive-dialog aria-labelledby="admin-archive-title">
+        <form method="dialog" class="dialog-dismiss-form"><button class="dialog-dismiss" aria-label="Fermer">×</button></form>
+        <form data-admin-archive-form>
+            <p class="eyebrow">ARCHIVAGE DE COMPTE</p><h2 id="admin-archive-title">Archiver cet utilisateur ?</h2>
+            <p class="dialog-copy" data-admin-archive-description></p>
+            <p class="dialog-error" data-admin-archive-error role="alert"></p>
+            <div class="dialog-actions"><button class="secondary-button" type="button" data-cancel-admin-archive>Annuler</button><button class="danger-button" type="submit">Archiver le compte</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="action-dialog" data-item-dialog aria-labelledby="item-dialog-title">
+        <form method="dialog" class="dialog-dismiss-form"><button class="dialog-dismiss" aria-label="Fermer">×</button></form>
+        <form data-item-form>
+            <p class="eyebrow">ORGANISER VOS FICHIERS</p>
+            <h2 id="item-dialog-title">Déplacer ou renommer</h2>
+            <label class="form-label" for="item-name">Nouveau nom</label>
+            <input id="item-name" name="name" maxlength="255" required autocomplete="off">
+            <label class="form-label" for="item-destination">Dossier de destination</label>
+            <input id="item-destination" name="destination" maxlength="4096" placeholder="Laisser vide pour la racine" autocomplete="off">
+            <p class="dialog-error" data-item-error role="alert"></p>
+            <div class="dialog-actions"><button class="secondary-button" type="button" data-cancel-item>Annuler</button><button class="upload-button" type="submit">Appliquer</button></div>
+        </form>
+    </dialog>
+
+    <dialog class="action-dialog" data-delete-dialog aria-labelledby="delete-dialog-title">
+        <form method="dialog" class="dialog-dismiss-form"><button class="dialog-dismiss" aria-label="Fermer">×</button></form>
+        <form data-delete-form>
+            <p class="eyebrow">SUPPRESSION</p>
+            <h2 id="delete-dialog-title">Supprimer cet élément ?</h2>
+            <p class="dialog-copy" data-delete-description></p>
+            <label class="confirm-recursive" data-recursive-label hidden><input type="checkbox" data-recursive-confirm> Supprimer aussi tout le contenu du dossier</label>
+            <p class="dialog-error" data-delete-error role="alert"></p>
+            <div class="dialog-actions"><button class="secondary-button" type="button" data-cancel-delete>Annuler</button><button class="danger-button" type="submit">Supprimer</button></div>
+        </form>
+    </dialog>
+
+    <main class="auth-screen" data-auth-screen hidden>
+        <div class="auth-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+        <section class="auth-panel" aria-labelledby="login-title">
+            <a class="brand auth-brand" href="/" aria-label="Personal Cloud">
+                <span class="brand-mark"><svg><use href="#icon-cloud"></use></svg></span>
+                <span class="brand-name">personal<span>cloud</span></span>
+            </a>
+            <p class="eyebrow">VOTRE ESPACE PRIVÉ</p>
+            <h1 id="login-title">Ravi de vous revoir.</h1>
+            <p class="auth-copy">Connectez-vous pour accéder à vos fichiers personnels.</p>
+            <form data-login-form>
+                <label class="form-label" for="login-username">Identifiant</label>
+                <input id="login-username" name="username" minlength="3" maxlength="32" autocomplete="username" required>
+                <label class="form-label" for="login-password">Mot de passe</label>
+                <input id="login-password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+                <p class="dialog-error" data-login-error role="alert"></p>
+                <button class="upload-button auth-submit" type="submit">Se connecter</button>
+            </form>
+            <p class="registration-link" data-registration-link hidden><span>Pas encore de compte ?</span> <button type="button" data-show-registration>Créer un compte</button></p>
+            <form data-registration-form hidden>
+                <p class="eyebrow registration-eyebrow">NOUVEAU COMPTE</p>
+                <h2>Créer votre espace</h2>
+                <label class="form-label" for="register-username">Identifiant</label>
+                <input id="register-username" name="username" minlength="3" maxlength="32" autocomplete="username" required>
+                <label class="form-label" for="register-display-name">Nom affiché</label>
+                <input id="register-display-name" name="display_name" maxlength="80" autocomplete="name" required>
+                <label class="form-label" for="register-password">Mot de passe</label>
+                <input id="register-password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+                <p class="dialog-error" data-registration-error role="alert"></p>
+                <p class="registration-result" data-registration-result role="status"></p>
+                <button class="upload-button auth-submit" type="submit">Envoyer la demande</button>
+                <button class="back-to-login" type="button" data-back-to-login>Retour à la connexion</button>
+            </form>
+            <p class="auth-footnote">Connexion locale sécurisée</p>
+        </section>
+    </main>
+</body>
+</html>

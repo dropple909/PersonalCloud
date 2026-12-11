@@ -1,0 +1,31 @@
+name: Signaler un défaut
+description: Décrire un défaut reproductible sans données sensibles.
+title: "bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Résumé
+      description: Que se passe-t-il et quel résultat attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Étapes pour reproduire
+      description: Fournir des étapes minimales, sans identifiants ni fichiers privés.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version et environnement
+      placeholder: Version, Windows, version Python
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs expurgés
+      description: Retirer chemins personnels, tokens, mots de passe et noms de fichiers privés.

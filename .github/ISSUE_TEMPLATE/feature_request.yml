@@ -1,0 +1,19 @@
+name: Proposer une fonctionnalité
+description: Décrire un besoin et ses contraintes.
+title: "feature: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Besoin
+      description: Quel problème utilisateur faut-il résoudre ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      description: Décrire le résultat souhaité et les contraintes de sécurité.
+    validations:
+      required: true
