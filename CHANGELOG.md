@@ -20,3 +20,7 @@ les versions publiées suivent Semantic Versioning.
 - Validation de chemins, refus des liens symboliques, limites d'upload et absence
 	d'écrasement par défaut.
 - Exclusion Git des données personnelles et bases runtime maintenue.
+- Les réponses d'erreur HTML d'un serveur tiers ne sont plus affichées dans
+	l'interface; les routes API inconnues ont un 404 JSON explicite.
+- Le lanceur confirme l'identité de Personal Cloud et refuse un port occupé
+	par une autre application.

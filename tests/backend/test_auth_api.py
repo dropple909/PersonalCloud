@@ -35,6 +35,16 @@ def test_health_and_info_routes(client):
     assert health.headers["x-content-type-options"] == "nosniff"
 
 
+def test_unknown_api_route_returns_json_not_frontend_html(client):
+    """Un chemin API inexistant reste une erreur JSON, jamais la page statique."""
+    response = client.get("/api/v1/auth/missing-endpoint")
+
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("application/json")
+    assert response.json() == {"detail": "Route API introuvable."}
+    assert "Cannot GET" not in response.text
+
+
 def test_login_sets_httponly_cookie_me_and_logout_revokes_session(client, settings):
     """Le cookie est HttpOnly; le jeton brut ne figure ni en base ni dans les réponses."""
     create_admin(settings)

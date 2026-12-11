@@ -1,4 +1,6 @@
 const API_ROOT = "/api/v1";
+const INVALID_API_RESPONSE_MESSAGE =
+    "Le serveur a répondu dans un format inattendu. Vérifiez que Personal Cloud est bien démarré.";
 const elements = {
     app: document.querySelector(".app-shell"),
     auth: document.querySelector("[data-auth-screen]"),
@@ -104,13 +106,24 @@ async function apiRequest(path, options = {}) {
     if (response.status === 204) return null;
 
     const contentType = response.headers.get("content-type") || "";
-    const body = contentType.includes("application/json")
-        ? await response.json()
-        : await response.text();
+    if (!contentType.toLocaleLowerCase("en-US").includes("application/json")) {
+        if (response.status === 401 && !path.includes("/auth/login")) showLogin();
+        throw new ApiError(INVALID_API_RESPONSE_MESSAGE, response.status);
+    }
+
+    let body;
+    try {
+        body = await response.json();
+    } catch {
+        throw new ApiError(INVALID_API_RESPONSE_MESSAGE, response.status);
+    }
     if (!response.ok) {
         if (response.status === 401 && !path.includes("/auth/login")) showLogin();
-        const message = typeof body === "object" ? body.detail : body;
-        throw new ApiError(message || "La requête a échoué.", response.status);
+        const message = typeof body?.detail === "string" ? body.detail : "";
+        const safeMessage = /<\/?[a-z][^>]*>/i.test(message)
+            ? INVALID_API_RESPONSE_MESSAGE
+            : message.slice(0, 500);
+        throw new ApiError(safeMessage || "La requête a échoué.", response.status);
     }
     return body;
 }

@@ -114,3 +114,35 @@ def test_admin_can_sign_in_and_manage_permissions_in_browser(admin_server):
             "element => element.scrollWidth <= document.documentElement.clientWidth"
         )
         browser.close()
+
+
+def test_html_from_wrong_api_server_is_not_shown_to_user(admin_server):
+    """Reproduit « Cannot GET /api/v1/auth/me » sans l'afficher dans l'interface."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.route(
+            "**/api/v1/auth/me",
+            lambda route: route.fulfill(
+                status=404,
+                content_type="text/html",
+                body=(
+                    "<!DOCTYPE html><html lang=\"en\"><head><title>Error</title>"
+                    "</head><body><pre>Cannot GET /api/v1/auth/me</pre></body></html>"
+                ),
+            ),
+        )
+
+        page.goto(admin_server, wait_until="networkidle")
+        error = page.locator("[data-login-error]").inner_text()
+        password = page.locator("#login-password")
+
+        assert error == (
+            "Le serveur a répondu dans un format inattendu. "
+            "Vérifiez que Personal Cloud est bien démarré."
+        )
+        assert "Cannot GET" not in page.locator("body").inner_text()
+        assert "<!DOCTYPE" not in page.locator("body").inner_text()
+        assert password.input_value() == ""
+        assert password.get_attribute("type") == "password"
+        browser.close()

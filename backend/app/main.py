@@ -89,6 +89,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return response
 
+    async def unknown_api_route() -> JSONResponse:
+        """Empêche un chemin API inconnu de tomber sur le frontend statique."""
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "Route API introuvable."},
+        )
+
+    application.add_api_route(
+        "/api/v1",
+        unknown_api_route,
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
+        include_in_schema=False,
+    )
+    application.add_api_route(
+        "/api/v1/{unmatched_path:path}",
+        unknown_api_route,
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"],
+        include_in_schema=False,
+    )
+
     # Le frontend reste dans son propre dossier, mais partage l'origine HTTP de l'API.
     application.mount(
         "/",

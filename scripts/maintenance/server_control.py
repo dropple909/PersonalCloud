@@ -3,9 +3,13 @@ from __future__ import annotations
 import ipaddress
 import json
 import os
+import socket
 import subprocess
 import sys
+import time
 import tkinter as tk
+import urllib.error
+import urllib.request
 from pathlib import Path
 from tkinter import messagebox
 
@@ -58,6 +62,42 @@ def is_our_server(pid: int) -> bool:
     )
 
 
+def _probe_host(host: str) -> str:
+    """Mappe les adresses wildcard/localhost à une adresse de loopback testable."""
+    return "127.0.0.1" if host in {"0.0.0.0", "localhost"} else host
+
+
+def is_port_open(host: str, port: int) -> bool:
+    """Détecte un listener sur l'adresse configurée sans démarrer de processus."""
+    try:
+        with socket.create_connection((_probe_host(host), port), timeout=0.25):
+            return True
+    except OSError:
+        return False
+
+
+def is_personal_cloud_ready(host: str, port: int) -> bool:
+    """Vérifie l'identité de l'API au lieu de confondre un port ouvert avec le serveur."""
+    base_url = f"http://{_probe_host(host)}:{port}/api/v1"
+    try:
+        with urllib.request.urlopen(f"{base_url}/health", timeout=1) as response:
+            if response.headers.get_content_type() != "application/json":
+                return False
+            health = json.loads(response.read())
+        with urllib.request.urlopen(f"{base_url}/info", timeout=1) as response:
+            if response.headers.get_content_type() != "application/json":
+                return False
+            info = json.loads(response.read())
+    except (OSError, ValueError, urllib.error.URLError):
+        return False
+    return (
+        isinstance(health, dict)
+        and isinstance(info, dict)
+        and health.get("status") == "ok"
+        and info.get("name") == "Personal Cloud API"
+    )
+
+
 def load_server_binding() -> tuple[str, int]:
     """Lit le bind configuré et refuse une exposition sur une adresse publique."""
     try:
@@ -105,6 +145,18 @@ def start_server() -> int:
         notify(str(error), error=True)
         return 1
 
+    if is_port_open(host, port):
+        if is_personal_cloud_ready(host, port):
+            notify(f"Personal Cloud est déjà accessible sur {host}:{port}.")
+            return 0
+        log_error(f"Le port {port} de {host} est déjà utilisé par une autre application.")
+        notify(
+            "Le port configuré est déjà utilisé par une autre application. "
+            "Fermez-la ou choisissez un autre port dans config/server.json.",
+            error=True,
+        )
+        return 1
+
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     with LOG_FILE.open("a", encoding="utf-8") as log:
         environment = os.environ.copy()
@@ -131,8 +183,33 @@ def start_server() -> int:
             creationflags=subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS,
         )
     PID_FILE.write_text(str(process.pid), encoding="ascii")
-    notify(f"Le démarrage est demandé sur {host}:{port}. Pour un accès LAN, vérifiez le pare-feu Windows.")
-    return 0
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            break
+        if is_personal_cloud_ready(host, port):
+            notify(
+                f"Personal Cloud est démarré sur {host}:{port}. "
+                "Pour un accès LAN, vérifiez le pare-feu Windows."
+            )
+            return 0
+        time.sleep(0.25)
+
+    if process.poll() is None:
+        process.terminate()
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=3)
+    PID_FILE.unlink(missing_ok=True)
+    log_error("Le serveur n'a pas répondu correctement au contrôle de santé après le démarrage.")
+    notify(
+        "Le serveur n'a pas pu démarrer ou n'a pas répondu au contrôle de santé. "
+        "Consultez le journal de l'application.",
+        error=True,
+    )
+    return 1
 
 
 def stop_server() -> int:

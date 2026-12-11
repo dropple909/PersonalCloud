@@ -40,8 +40,18 @@ par défaut.
 
 Lancer `start.bat`. Le backend est limité à `127.0.0.1:8000` par défaut. Le
 contrôle de santé se trouve à `/api/v1/health`; `/docs` expose le schéma API de
-développement. Utiliser `stop.bat` pour arrêter le processus serveur que le
-projet a enregistré et identifié.
+développement. Le lanceur confirme les routes de santé et d'identité avant
+d'annoncer le démarrage. Il refuse le port s'il est déjà utilisé par une autre
+application, au lieu de déclarer un faux démarrage. Utiliser `stop.bat` pour
+arrêter le processus serveur que le projet a enregistré et identifié.
+
+Si une page affiche `Cannot GET /api/v1/auth/me`, le navigateur a reçu une
+réponse d'un serveur qui n'est pas l'API Personal Cloud. Fermer l'application
+qui occupe le port, vérifier `config/server.json`, puis relancer `start.bat`.
+L'interface ne réaffiche plus le HTML brut d'un mauvais serveur : elle indique
+que la réponse API est inattendue. Dans FastAPI, les routes `/api/v1/...`
+inconnues retournent explicitement un 404 JSON et ne retombent pas sur le
+frontend statique.
 
 **Limite actuelle :** l’arrêt utilise une terminaison forcée du processus
 Uvicorn identifié. SQLite utilise des transactions et WAL, mais remplacer cette
@@ -49,9 +59,10 @@ stratégie par un arrêt gracieux avant d'ajouter des écritures longues ou des
 opérations de stockage fichier.
 
 Le backend initialise SQLite et les migrations au démarrage. Les routes privées
-requièrent une session. Ne pas exposer l'API sur un réseau non fiable : la
-limitation des tentatives de connexion et les partages par lien ne sont pas
-encore implémentés.
+requièrent une session. Les tentatives de connexion sont limitées côté backend.
+Les partages par lien ne sont pas implémentés. Ne pas exposer l'API sur un
+réseau non fiable; un accès LAN doit rester derrière le pare-feu local et un
+réseau de confiance.
 
 ## Distribution
 
