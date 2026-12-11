@@ -31,10 +31,6 @@ pip install -r backend/requirements.txt
 
 4. Lancer le serveur avec `start.bat`.
 
-## Version
-
-**0.1.0-alpha.1**
-
 Le projet est actuellement en développement. Certaines fonctionnalités peuvent encore évoluer.
 
 ## Licence
