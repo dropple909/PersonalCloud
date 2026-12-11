@@ -1,0 +1,29 @@
+{
+  "include": [
+    "backend",
+    "scripts",
+    "tests"
+  ],
+  "extraPaths": [
+    ".",
+    "backend"
+  ],
+  "pythonVersion": "3.11",
+  "pythonPlatform": "Windows",
+  "executionEnvironments": [
+    {
+      "root": "tests",
+      "extraPaths": [
+        ".",
+        "backend"
+      ]
+    },
+    {
+      "root": "backend",
+      "extraPaths": [
+        ".",
+        "backend"
+      ]
+    }
+  ]
+}
