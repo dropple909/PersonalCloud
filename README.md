@@ -29,6 +29,11 @@
 pip install -r backend/requirements.txt
 ```
 
+et en lanceant les 3 qui faut, faut lancer
+install.bat après
+update.bat (s'il marche bien..)
+et pour finir le (4.)
+
 4. Lancer le serveur avec `start.bat`.
 
 5. Un compte est deja crée
