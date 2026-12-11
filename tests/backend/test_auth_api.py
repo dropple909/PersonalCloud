@@ -153,6 +153,39 @@ def test_login_rejects_extra_fields_and_too_short_username(client):
     assert short_username.status_code == 422
 
 
+def test_profile_admin_import_hashes_password_and_sanitizes_json(settings):
+    """Un profil local importe son admin une seule fois sans laisser son secret en clair."""
+    from app.cli import import_profile_admin
+
+    profile_directory = settings.users_path / "admin"
+    profile_directory.mkdir(parents=True)
+    profile_path = profile_directory / "profile.json"
+    profile_path.write_text(
+        '{"username":"admin","password":"AdminServeur","role":"admin"}',
+        encoding="utf-8",
+    )
+
+    imported = import_profile_admin(settings, "admin")
+
+    connection = connect(settings.database_path)
+    try:
+        admin = connection.execute(
+            "SELECT username, is_admin, password_hash FROM users"
+        ).fetchone()
+    finally:
+        connection.close()
+
+    assert imported == "admin"
+    assert admin["username"] == "admin"
+    assert admin["is_admin"] == 1
+    assert verify_password("AdminServeur", admin["password_hash"])
+
+    sanitized = profile_path.read_text(encoding="utf-8")
+    assert "password" not in sanitized
+    with pytest.raises(UserPermissionError):
+        import_profile_admin(settings, "admin")
+
+
 def test_initial_admin_bootstrap_creates_only_the_first_admin(settings):
     """Le bootstrap crée un administrateur choisi, puis refuse toute répétition."""
     chosen_password = "ChoisiLorsDeLInstallation-2026"

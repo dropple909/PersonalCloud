@@ -95,6 +95,19 @@ def test_rejects_path_traversal_absolute_paths_and_unsafe_names(database, settin
             storage.create_directory(database, location, "", invalid_name)
 
 
+def test_profile_metadata_is_hidden_from_storage(database, settings):
+    """Les fichiers profile/account ne sont pas accessibles comme fichiers personnels."""
+    storage, location, _ = create_storage_context(database, settings)
+    (location.path / "profile.json").write_text('{"username":"admin"}', encoding="utf-8")
+
+    assert storage.list_directory(database, location) == []
+    for protected_name in ("profile.json", "account.json"):
+        with pytest.raises(InvalidStoragePath):
+            storage.get_info(database, location, protected_name)
+        with pytest.raises(InvalidStoragePath):
+            storage.upload_file(database, location, "", protected_name, BytesIO(b"secret"))
+
+
 def test_create_rename_move_and_recursive_delete_directory(database, settings):
     """Les opérations de dossier mettent à jour le disque et les chemins indexés."""
     storage, location, _ = create_storage_context(database, settings)

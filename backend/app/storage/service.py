@@ -17,6 +17,9 @@ from typing import BinaryIO
 
 MAX_NAME_LENGTH = 255
 CHUNK_SIZE = 64 * 1024
+SYSTEM_ACCOUNT_FILENAMES = {"profile.json", "account.json"}
+
+
 RESERVED_WINDOWS_NAMES = {
     "CON",
     "PRN",
@@ -86,6 +89,8 @@ class LocalStorage:
             or any(unicodedata.category(character) == "Cc" for character in normalized)
         ):
             raise InvalidStoragePath("Ce nom de fichier ou de dossier n'est pas autorisé.")
+        if normalized.casefold() in SYSTEM_ACCOUNT_FILENAMES:
+            raise InvalidStoragePath("Ce nom est réservé aux métadonnées du compte.")
         if len(normalized.encode("utf-16-le")) // 2 > MAX_NAME_LENGTH:
             raise InvalidStoragePath("Le nom dépasse la longueur maximale autorisée.")
         device_name = normalized.split(".", 1)[0].upper()
@@ -222,7 +227,11 @@ class LocalStorage:
             try:
                 with os.scandir(directory) as entries:
                     for entry in entries:
-                        if entry.name.startswith(".pc-upload-") or entry.is_symlink():
+                        if (
+                            entry.name.startswith(".pc-upload-")
+                            or entry.is_symlink()
+                            or entry.name.casefold() in SYSTEM_ACCOUNT_FILENAMES
+                        ):
                             continue
                         if not (entry.is_dir(follow_symlinks=False) or entry.is_file(follow_symlinks=False)):
                             continue

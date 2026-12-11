@@ -36,6 +36,20 @@ dans une invite masquée. Il n'est jamais fourni en argument de commande. Le
 bootstrap ne fonctionne que si aucun compte n'existe et ne crée aucun secret
 par défaut.
 
+Pour importer un profil administrateur local déjà placé dans
+`users/<identifiant>/profile.json`, utiliser :
+
+```powershell
+Push-Location backend
+..\.venv\Scripts\python.exe -m app.cli import-profile --username <identifiant>
+Pop-Location
+```
+
+Le JSON doit être temporairement composé de `username`, `password` et `role`
+avec `role: "admin"`. L'import vérifie qu'aucun compte n'existe déjà, crée
+l'empreinte Argon2 dans SQLite puis retire immédiatement `password` du JSON.
+Le fichier résultant conserve uniquement les métadonnées publiques du profil.
+
 ## Démarrage
 
 Lancer `start.bat`. Le backend est limité à `127.0.0.1:8000` par défaut. Le
